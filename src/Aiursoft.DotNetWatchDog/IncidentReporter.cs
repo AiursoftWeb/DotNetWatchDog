@@ -183,6 +183,7 @@ internal sealed class IncidentReporter(
                 Context = context,
                 OccurredAtUtc = nowUtc.UtcDateTime,
                 InvestigateUrl = investigateUrl,
+                ReferenceUrl = "https://worknote.aiursoft.com/AlertRunbooks/ClickhouseAppLogErrors.html",
                 Metadata = new JObject
                 {
                     ["source"] = settings.Source,
