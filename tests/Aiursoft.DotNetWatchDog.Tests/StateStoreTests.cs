@@ -87,4 +87,29 @@ public class StateStoreTests
         Assert.IsNull(store.Pending("TableA"));
         Assert.AreEqual(0, store.PendingNames().Count);
     }
+
+    [TestMethod]
+    public void TestReloadKnownTablesFromDiskAndHandleCorruptedJsonFiles()
+    {
+        using (var store = new StateStore(CreateSettings()))
+        {
+            store.Remember(["PersistedTable"]);
+        }
+
+        // Reload valid known_tables.json in a fresh store instance
+        using (var reloaded = new StateStore(CreateSettings()))
+        {
+            Assert.IsTrue(reloaded.KnownNames().Contains("PersistedTable"));
+        }
+
+        // Corrupt both known_tables.json and pending.json
+        File.WriteAllText(Path.Combine(_tempDir, "known_tables.json"), "{not valid json");
+        File.WriteAllText(Path.Combine(_tempDir, "pending.json"), "{not valid json");
+
+        using (var recovered = new StateStore(CreateSettings()))
+        {
+            Assert.AreEqual(0, recovered.KnownNames().Count);
+            Assert.AreEqual(0, recovered.PendingNames().Count);
+        }
+    }
 }
